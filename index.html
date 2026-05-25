@@ -1,0 +1,969 @@
+cat > /mnt/user-data/outputs/semiology_quiz.html << 'HTMLEOF'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✨ Semiology Quiz ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff6eb4;
+    --purple: #a855f7;
+    --blue: #60a5fa;
+    --yellow: #fbbf24;
+    --green: #34d399;
+    --red: #f87171;
+    --dark: #0f0a1e;
+    --card: rgba(255,255,255,0.07);
+    --border: rgba(255,255,255,0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+    color: #fff;
+  }
+
+  .bg {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(168,85,247,0.35) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(255,110,180,0.3) 0%, transparent 60%),
+      radial-gradient(ellipse at 50% 50%, rgba(96,165,250,0.15) 0%, transparent 70%),
+      #0f0a1e;
+  }
+
+  .stars { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+  .star {
+    position: absolute; background: #fff; border-radius: 50%;
+    animation: twinkle var(--d) ease-in-out infinite alternate;
+  }
+  @keyframes twinkle {
+    from { opacity: 0.1; transform: scale(0.8); }
+    to   { opacity: 0.9; transform: scale(1.2); }
+  }
+
+  .petal {
+    position: fixed; font-size: 1rem; pointer-events: none;
+    animation: fall linear infinite; z-index: 2; opacity: 0.7;
+  }
+  @keyframes fall {
+    0%   { transform: translateY(-40px) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.7; }
+    90%  { opacity: 0.4; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  .deco-char {
+    position: fixed; pointer-events: none; z-index: 2; font-size: 3rem;
+    animation: float-char 6s ease-in-out infinite;
+    filter: drop-shadow(0 0 12px rgba(255,110,180,0.6));
+  }
+  @keyframes float-char {
+    0%,100% { transform: translateY(0) rotate(-5deg); }
+    50%     { transform: translateY(-20px) rotate(5deg); }
+  }
+
+  .wrapper {
+    position: relative; z-index: 10;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 80px;
+  }
+
+  .header {
+    text-align: center; margin-bottom: 24px;
+    animation: slideDown 0.7s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes slideDown {
+    from { opacity:0; transform:translateY(-40px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  .header-icon { font-size: 2.5rem; display: block; margin-bottom: 4px; }
+  .header h1 {
+    font-family: 'Pacifico', cursive;
+    font-size: clamp(1.6rem, 5vw, 2.6rem);
+    background: linear-gradient(135deg, #ff6eb4, #a855f7, #60a5fa);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 20px rgba(255,110,180,0.5));
+  }
+  .header p { color: rgba(255,255,255,0.6); font-size: 0.9rem; margin-top: 4px; }
+
+  .progress-wrap {
+    width: 100%; max-width: 700px; margin-bottom: 18px;
+    animation: fadeIn 0.5s ease 0.3s both;
+  }
+  .progress-meta {
+    display: flex; justify-content: space-between;
+    font-size: 0.82rem; color: rgba(255,255,255,0.55);
+    margin-bottom: 6px; font-weight: 700;
+  }
+  .progress-bar-bg {
+    height: 10px; border-radius: 99px;
+    background: rgba(255,255,255,0.1); overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff6eb4, #a855f7, #60a5fa);
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(.34,1.56,.64,1);
+    box-shadow: 0 0 10px rgba(168,85,247,0.6);
+  }
+
+  .card {
+    width: 100%; max-width: 700px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 24px; padding: 24px 20px;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+    animation: popIn 0.5s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes popIn {
+    from { opacity:0; transform:scale(0.92) translateY(20px); }
+    to   { opacity:1; transform:scale(1) translateY(0); }
+  }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+  .q-number {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: linear-gradient(135deg, rgba(255,110,180,0.3), rgba(168,85,247,0.3));
+    border: 1px solid rgba(255,110,180,0.4);
+    border-radius: 99px; padding: 4px 14px;
+    font-size: 0.78rem; font-weight: 800;
+    color: #ff9dd3; letter-spacing: 0.05em; margin-bottom: 14px;
+  }
+  .q-text {
+    font-size: clamp(0.95rem, 2.5vw, 1.08rem);
+    font-weight: 700; line-height: 1.6; color: #fff; margin-bottom: 22px;
+  }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .option-btn {
+    position: relative; display: flex; align-items: center; gap: 14px;
+    background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.12);
+    border-radius: 14px; padding: 12px 16px; cursor: pointer;
+    font-family: 'Nunito', sans-serif; font-size: 0.92rem; font-weight: 700;
+    color: rgba(255,255,255,0.85); text-align: left;
+    transition: all 0.2s ease; overflow: hidden;
+  }
+  .option-btn::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,110,180,0.1), rgba(168,85,247,0.1));
+    opacity: 0; transition: opacity 0.2s;
+  }
+  .option-btn:hover:not(:disabled)::before { opacity: 1; }
+  .option-btn:hover:not(:disabled) {
+    border-color: rgba(255,110,180,0.5);
+    transform: translateX(4px);
+    box-shadow: 0 4px 20px rgba(255,110,180,0.2);
+  }
+  .option-letter {
+    min-width: 30px; height: 30px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.08); border-radius: 8px;
+    font-size: 0.8rem; font-weight: 900; color: #c084fc;
+    border: 1px solid rgba(168,85,247,0.3); transition: all 0.2s; flex-shrink: 0;
+  }
+  .option-btn.correct {
+    background: rgba(52,211,153,0.15) !important; border-color: #34d399 !important;
+    color: #a7f3d0; transform: none !important;
+    animation: correctPop 0.4s cubic-bezier(.34,1.56,.64,1);
+  }
+  .option-btn.correct .option-letter { background: #34d399; color: #fff; border-color: #34d399; }
+  @keyframes correctPop {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.03); }
+    100% { transform: scale(1); }
+  }
+  .option-btn.wrong {
+    background: rgba(248,113,113,0.15) !important; border-color: #f87171 !important;
+    color: #fca5a5; animation: shake 0.4s ease;
+  }
+  .option-btn.wrong .option-letter { background: #f87171; color: #fff; border-color: #f87171; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25%     { transform: translateX(-6px); }
+    75%     { transform: translateX(6px); }
+  }
+  .option-btn:disabled { cursor: default; }
+
+  .feedback {
+    margin-top: 14px; padding: 10px 14px; border-radius: 12px;
+    font-size: 0.88rem; font-weight: 700; display: none;
+    align-items: center; gap: 10px; animation: fadeIn 0.3s ease;
+  }
+  .feedback.show { display: flex; }
+  .feedback.correct-fb { background: rgba(52,211,153,0.15); border: 1px solid rgba(52,211,153,0.4); color: #6ee7b7; }
+  .feedback.wrong-fb { background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.4); color: #fca5a5; }
+
+  .btn-next {
+    margin-top: 18px; width: 100%; padding: 14px; border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #ff6eb4, #a855f7);
+    color: #fff; font-family: 'Nunito', sans-serif;
+    font-size: 1rem; font-weight: 800; cursor: pointer; display: none;
+    transition: all 0.2s; box-shadow: 0 4px 20px rgba(168,85,247,0.4);
+    letter-spacing: 0.02em;
+  }
+  .btn-next:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(168,85,247,0.6); }
+  .btn-next.show { display: block; animation: popIn 0.4s cubic-bezier(.34,1.56,.64,1); }
+
+  .stats-strip {
+    display: flex; gap: 10px;
+    width: 100%; max-width: 700px;
+    margin-bottom: 14px;
+    animation: fadeIn 0.5s ease 0.4s both;
+  }
+  .stat-box {
+    flex: 1; background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 8px; text-align: center;
+    backdrop-filter: blur(10px);
+  }
+  .stat-box .val { font-size: 1.3rem; font-weight: 900; display: block; }
+  .stat-box .lbl { font-size: 0.66rem; color: rgba(255,255,255,0.45); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+  .stat-box.correct-stat .val { color: #34d399; }
+  .stat-box.wrong-stat .val  { color: #f87171; }
+  .stat-box.score-stat .val  { color: #fbbf24; }
+
+  /* ══════════════════════════════
+     START SCREEN — compact mobile
+     ══════════════════════════════ */
+  #start-screen {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; align-items: flex-start; justify-content: center;
+    background: rgba(15,10,30,0.97);
+    backdrop-filter: blur(10px);
+    padding: 12px 14px 20px;
+    overflow-y: auto;
+  }
+  .start-card {
+    text-align: center; max-width: 460px; width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 22px; padding: 20px 16px 18px;
+    backdrop-filter: blur(20px);
+    animation: popIn 0.7s cubic-bezier(.34,1.56,.64,1);
+    margin-top: 4px;
+  }
+  .start-emoji { font-size: 2.8rem; display: block; margin-bottom: 8px; animation: float-char 4s ease-in-out infinite; }
+  .start-card h2 {
+    font-family: 'Pacifico', cursive; font-size: 1.7rem;
+    background: linear-gradient(135deg, #ff6eb4, #a855f7, #60a5fa);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; margin-bottom: 6px;
+  }
+  .start-card p { color: rgba(255,255,255,0.6); margin-bottom: 14px; line-height: 1.5; font-size: 0.85rem; }
+
+  /* Mode grid — 2 columns, compact */
+  .section-lbl {
+    color: rgba(255,255,255,0.5); font-size: 0.75rem;
+    margin-bottom: 6px; font-weight: 700; text-align: left;
+    padding-left: 2px;
+  }
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .mode-btn {
+    padding: 10px 8px; border: 2px solid rgba(255,255,255,0.12);
+    border-radius: 12px; background: rgba(255,255,255,0.04);
+    color: rgba(255,255,255,0.75); font-family: 'Nunito', sans-serif;
+    font-size: 0.82rem; font-weight: 800; cursor: pointer;
+    transition: all 0.2s; text-align: center;
+  }
+  .mode-btn:hover { border-color: rgba(255,110,180,0.5); background: rgba(255,110,180,0.1); }
+  .mode-btn.active { border-color: #ff6eb4; background: rgba(255,110,180,0.15); color: #ff9dd3; }
+  .mode-btn span { font-size: 1.2rem; display: block; margin-bottom: 3px; }
+
+  /* Toggle row — compact */
+  .toggle-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .toggle-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    background: rgba(255,255,255,0.04); border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 10px 6px; cursor: pointer; transition: all 0.2s;
+    font-size: 0.72rem; font-weight: 800; color: rgba(255,255,255,0.55);
+    letter-spacing: 0.03em; text-transform: uppercase; user-select: none;
+  }
+  .toggle-item .tog-icon { font-size: 1.2rem; }
+  .toggle-item.on { border-color: #ff6eb4; background: rgba(255,110,180,0.13); color: #ff9dd3; }
+  .toggle-switch {
+    width: 32px; height: 18px; background: rgba(255,255,255,0.12);
+    border-radius: 99px; position: relative; transition: background 0.2s;
+  }
+  .toggle-item.on .toggle-switch { background: linear-gradient(90deg,#ff6eb4,#a855f7); }
+  .toggle-switch::after {
+    content: ''; position: absolute; width: 12px; height: 12px;
+    background: #fff; border-radius: 50%; top: 3px; left: 3px; transition: transform 0.2s;
+  }
+  .toggle-item.on .toggle-switch::after { transform: translateX(14px); }
+
+  /* Info grid — compact 2×2 */
+  .info-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 14px;
+  }
+  .info-item {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px; padding: 8px 6px;
+    font-size: 0.78rem; font-weight: 700; color: rgba(255,255,255,0.7);
+  }
+  .info-item span { font-size: 1rem; display: block; margin-bottom: 3px; }
+
+  .btn-start {
+    width: 100%; padding: 13px; border: none; border-radius: 13px;
+    background: linear-gradient(135deg, #ff6eb4, #a855f7);
+    color: #fff; font-family: 'Nunito', sans-serif;
+    font-size: 1rem; font-weight: 900; cursor: pointer;
+    box-shadow: 0 4px 24px rgba(168,85,247,0.5); transition: all 0.2s;
+    letter-spacing: 0.02em; margin-bottom: 12px;
+  }
+  .btn-start:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(168,85,247,0.7); }
+
+  .creator-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 99px; padding: 4px 12px; font-size: 0.73rem;
+    font-weight: 800; color: rgba(255,255,255,0.45); letter-spacing: 0.03em;
+  }
+  .creator-badge span { color: #ff9dd3; }
+
+  /* ── Result Screen ── */
+  #result-screen {
+    display: none; position: fixed; inset: 0; z-index: 100;
+    background: rgba(15,10,30,0.97); backdrop-filter: blur(12px);
+    align-items: center; justify-content: center;
+    padding: 20px; overflow-y: auto;
+  }
+  #result-screen.show { display: flex; }
+  .result-card {
+    text-align: center; max-width: 560px; width: 100%;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 28px; padding: 36px 24px 24px;
+    backdrop-filter: blur(20px); animation: popIn 0.7s cubic-bezier(.34,1.56,.64,1);
+  }
+  .result-emoji { font-size: 4.5rem; display: block; margin-bottom: 14px; animation: float-char 3s ease-in-out infinite; }
+  .result-title {
+    font-family: 'Pacifico', cursive; font-size: 1.9rem; margin-bottom: 6px;
+    background: linear-gradient(135deg, #ff6eb4, #fbbf24);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .result-subtitle { color: rgba(255,255,255,0.55); margin-bottom: 24px; font-size: 0.88rem; }
+  .score-ring-wrap { display: flex; justify-content: center; margin-bottom: 24px; }
+  .score-ring {
+    width: 130px; height: 130px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; flex-direction: column; position: relative;
+  }
+  .score-ring-inner {
+    position: relative; width: 100px; height: 100px;
+    background: #0f0a1e; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; flex-direction: column; z-index: 1;
+  }
+  .score-pct { font-size: 1.8rem; font-weight: 900; }
+  .score-frac { font-size: 0.72rem; color: rgba(255,255,255,0.5); font-weight: 700; }
+  .result-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+  .rs { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px 6px; }
+  .rs .v { font-size: 1.5rem; font-weight: 900; display: block; }
+  .rs .l { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.45); font-weight: 700; }
+  .rs.c .v { color: #34d399; } .rs.w .v { color: #f87171; } .rs.p .v { color: #fbbf24; }
+  .sweet-msg {
+    background: linear-gradient(135deg, rgba(255,110,180,0.15), rgba(168,85,247,0.15));
+    border: 1px solid rgba(255,110,180,0.3); border-radius: 14px;
+    padding: 14px; margin-bottom: 18px;
+    font-size: 0.9rem; font-weight: 700; color: #ffd0e8; line-height: 1.6;
+    position: relative; overflow: hidden;
+  }
+  .sweet-quote { font-size: 1.3rem; display: block; margin-bottom: 4px; }
+  .confetti-piece {
+    position: fixed; width: 8px; height: 12px; top: -20px;
+    animation: confettiFall linear forwards; z-index: 200; border-radius: 2px; pointer-events: none;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(0) rotate(0deg); opacity:1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity:0; }
+  }
+  .btn-retry {
+    width: 100%; padding: 14px; border: none; border-radius: 13px;
+    background: linear-gradient(135deg, #ff6eb4, #a855f7);
+    color: #fff; font-family: 'Nunito', sans-serif;
+    font-size: 1rem; font-weight: 900; cursor: pointer;
+    box-shadow: 0 4px 20px rgba(168,85,247,0.4); transition: all 0.2s; margin-bottom: 12px;
+  }
+  .btn-retry:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(168,85,247,0.6); }
+
+  .timer {
+    display: flex; align-items: center; gap: 6px;
+    color: rgba(255,255,255,0.5); font-size: 0.82rem; font-weight: 700;
+  }
+  .timer-dot { width: 6px; height: 6px; border-radius: 50%; background: #ff6eb4; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.3} }
+
+  .top-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    width: 100%; max-width: 700px; margin-bottom: 12px;
+    animation: fadeIn 0.5s ease 0.2s both;
+  }
+
+  .sparkle {
+    position: fixed; pointer-events: none; font-size: 1.2rem; z-index: 50;
+    animation: sparkleUp 0.8s ease forwards;
+  }
+  @keyframes sparkleUp {
+    0%   { opacity:1; transform:translateY(0) scale(1); }
+    100% { opacity:0; transform:translateY(-80px) scale(0.5); }
+  }
+
+  .footer-credit {
+    position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 20;
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(15,10,30,0.7); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 99px; padding: 4px 12px; font-size: 0.7rem; font-weight: 800;
+    color: rgba(255,255,255,0.35); backdrop-filter: blur(10px); white-space: nowrap;
+  }
+  .footer-credit span { color: #ff9dd3; }
+
+  @media(max-width:380px) {
+    .start-card { padding: 16px 12px 14px; }
+    .mode-btn { font-size: 0.78rem; padding: 8px 6px; }
+    .mode-btn span { font-size: 1rem; }
+    .toggle-item { font-size: 0.68rem; padding: 8px 4px; }
+    .info-item { font-size: 0.72rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="stars" id="stars"></div>
+
+<!-- Start Screen -->
+<div id="start-screen">
+  <div class="start-card">
+    <span class="start-emoji">🌸</span>
+    <h2>Semiology Quiz</h2>
+    <p>វេជ្ជសាស្ត្រ - Medical Signs & Symptoms<br>ចូលរួមតេស្តជំនាញរបស់អ្នក! 💪✨</p>
+
+    <div class="section-lbl">ជ្រើសរើសទំហំ Quiz</div>
+    <div class="mode-grid">
+      <button class="mode-btn active" data-mode="10" onclick="setMode(this,10)">
+        <span>⚡</span>Quick 10
+      </button>
+      <button class="mode-btn" data-mode="25" onclick="setMode(this,25)">
+        <span>🌙</span>Medium 25
+      </button>
+      <button class="mode-btn" data-mode="50" onclick="setMode(this,50)">
+        <span>⭐</span>Half 50
+      </button>
+      <button class="mode-btn" data-mode="150" onclick="setMode(this,150)">
+        <span>👑</span>Full 150
+      </button>
+    </div>
+
+    <div class="section-lbl">ជ្រើសរើសជម្រើស</div>
+    <div class="toggle-row">
+      <div class="toggle-item on" id="tog-random" onclick="toggleOpt('random')">
+        <span class="tog-icon">🔀</span>
+        Random Questions
+        <div class="toggle-switch"></div>
+      </div>
+      <div class="toggle-item on" id="tog-shuffle" onclick="toggleOpt('shuffle')">
+        <span class="tog-icon">🔄</span>
+        Shuffle Answers
+        <div class="toggle-switch"></div>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-item"><span>🏥</span>Semiology MCQs</div>
+      <div class="info-item"><span>📝</span><span id="info-count">10</span> Questions</div>
+      <div class="info-item"><span>✅</span>Instant Feedback</div>
+      <div class="info-item"><span>🏆</span>Score Tracker</div>
+    </div>
+    <button class="btn-start" onclick="startQuiz()">🌸 ចាប់ផ្តើម Quiz! ✨</button>
+    <div class="creator-badge">✨ Created by <span>Ay Visal</span> ✨</div>
+  </div>
+</div>
+
+<!-- Result Screen -->
+<div id="result-screen">
+  <div class="result-card">
+    <span class="result-emoji" id="res-emoji">🌸</span>
+    <div class="result-title" id="res-title">Excellent!</div>
+    <div class="result-subtitle">Quiz Completed! ✨</div>
+    <div class="score-ring-wrap">
+      <div class="score-ring" id="score-ring">
+        <div class="score-ring-inner">
+          <span class="score-pct" id="res-pct"></span>
+          <span class="score-frac" id="res-frac"></span>
+        </div>
+      </div>
+    </div>
+    <div class="result-stats">
+      <div class="rs c"><span class="v" id="res-correct">0</span><span class="l">✅ Correct</span></div>
+      <div class="rs w"><span class="v" id="res-wrong">0</span><span class="l">❌ Wrong</span></div>
+      <div class="rs p"><span class="v" id="res-score">0%</span><span class="l">🏆 Score</span></div>
+    </div>
+    <div class="sweet-msg" id="sweet-msg">
+      <span class="sweet-quote" id="sweet-quote">🌸</span>
+      <span id="sweet-text"></span>
+    </div>
+    <button class="btn-retry" onclick="retryQuiz()">🔄 Quiz ម្តងទៀត!</button>
+    <div class="creator-badge">✨ Created by <span>Ay Visal</span> ✨</div>
+  </div>
+</div>
+
+<!-- Main Quiz -->
+<div class="wrapper">
+  <div class="header">
+    <span class="header-icon">🌸</span>
+    <h1>Semiology Quiz</h1>
+    <p>✨ វេជ្ជសាស្ត្រ - Medical Knowledge ✨</p>
+  </div>
+
+  <div class="top-bar">
+    <div class="stats-strip" style="margin:0;width:auto;flex:1">
+      <div class="stat-box correct-stat">
+        <span class="val" id="live-correct">0</span>
+        <span class="lbl">✅ Correct</span>
+      </div>
+      <div class="stat-box wrong-stat">
+        <span class="val" id="live-wrong">0</span>
+        <span class="lbl">❌ Wrong</span>
+      </div>
+      <div class="stat-box score-stat">
+        <span class="val" id="live-score">0%</span>
+        <span class="lbl">🏆 Score</span>
+      </div>
+    </div>
+    &nbsp;&nbsp;
+    <div class="timer">
+      <div class="timer-dot"></div>
+      <span id="timer-disp">00:00</span>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span id="prog-label">Question 1 of 10</span>
+      <span id="prog-pct">0%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="prog-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="card" id="quiz-card">
+    <div class="q-number" id="q-number">✨ QUESTION 1</div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="options-wrap"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()">បន្ត ➡️</button>
+  </div>
+</div>
+
+<div class="footer-credit">✨ Created by <span>Ay Visal</span></div>
+
+<script>
+const ALL_QUESTIONS = [
+  {q:"What is a function of lymphatic systems?",o:["Transport blood and fluid","Fighting against infection and inflammation","Keep fluid balance and immune system","Transport fluid to heart and blood vessels"],a:2},
+  {q:"What is hyperthermia?",o:["Is a temperature over 38.5°C by rectum","Is a temperature over 37.7°C by rectum","Is a temperature over 37.9°C by rectum","All above"],a:0},
+  {q:"What is pathognomonic?",o:["It is a specific disease","It is a procedure to examine patients","It is a typical signs of disease","It is a diagnosis of disease"],a:2},
+  {q:"What is Kernig's sign?",o:["Used to diagnosis bone fracture","Used to diagnosis joint pain","Used to diagnosis meningitis","Used to diagnosis hip dislocation"],a:2},
+  {q:"A 12-year-old boy came with swelling at legs, pale, fatigue, palpitation, protein in urine and low albumin in blood. What is the diagnosis?",o:["Diabetes mellitus type 1","Diabetes mellitus type 2","Bladder stone","Nephrotic syndrome"],a:3},
+  {q:"BMI = 31 is classified as:",o:["Normal weight","Low weight","Overweight","Obesity"],a:3},
+  {q:"How to calculate BMI?",o:["Weight in kg divides height in m²","Height in cm² divides weight in gram","Height in m² divides weight in kg","Weight in kg divides height in cm²"],a:0},
+  {q:"How many layers of pleura are there?",o:["1","2","3","4"],a:1},
+  {q:"A patient's temperature rose from 38°C to over 40°C after one day despite Paracetamol. What type of fever is this?",o:["Continue fever","Intermittent fever","Relapsing fever","Remittent fever"],a:3},
+  {q:"Taking blood pressure with sphygmomanometer: correct preparation is?",o:["Resting 5 min and sit or lay down","Resting 15 min and sit","Resting 30 min and lay down","No resting and sit or lay down"],a:0},
+  {q:"What is normal blood pressure?",o:["Diastole < 130mmHg, systole < 85mmHg","Diastole < 150mmHg, systole < 90mmHg","Diastole < 85mmHg, systole < 130mmHg","Diastole > 130mmHg, systole > 85mmHg"],a:2},
+  {q:"What is a Murphy sign?",o:["It is a sign of acute hepatitis","It is a symptom of cholecystitis","It is a procedure to find the gallstone","It is a procedure to find cholecystitis"],a:3},
+  {q:"What is a common location for checking heart rate (pulse)?",o:["Brachial","Carotid","Radial","Dorsal pedal"],a:2},
+  {q:"A fever woman with palpitation, what should her heart rate be?",o:["66 bpm","85 bpm","122 bpm","75 bpm"],a:2},
+  {q:"A man with fever, chill, productive yellow sputum, RR 28/min, crackle at left upper lobe, WBC 18x10³/mm³, Neutrophil 85%. Diagnosis?",o:["Normal influenza","Left bacterial pneumonia","Left viral pneumonia","Left pneumothorax"],a:1},
+  {q:"A healthy sleeping man's heart rate should be:",o:["100 bpm","45 bpm","58 bpm","122 bpm"],a:2},
+  {q:"A small boy with productive cough, fever and dyspnea. His respiratory rate should be:",o:["16/min","20/min","12/min","32/min"],a:3},
+  {q:"What is normal respiratory rate?",o:["12–18/min","18–24/min","14–20/min","16–22/min"],a:0},
+  {q:"A patient with fracture still very painful after Paracetamol and Tramadol by mouth. IV painkiller was given. What is the pain scale?",o:["Pain scale 4","Pain scale 3","Pain scale 8","Pain scale 6"],a:2},
+  {q:"Which one is true about body fluids?",o:["Extracellular fluid is water in cells","Extracellular fluid is water in and around cells","Blood plasma is intracellular fluid","Blood plasma is extracellular fluid"],a:3},
+  {q:"The most fluid is in:",o:["Intracellular","Extracellular","Interstitial space","Blood plasma"],a:0},
+  {q:"Which one is FALSE?",o:["Na⁺ is an intracellular ion","Na⁺ is an extracellular ion","K⁺ is an intracellular ion","Cl⁻ is an extracellular ion"],a:0},
+  {q:"What solution is NOT isotonic?",o:["Normal saline 0.9%","Dextrose 50%","Dextrose 5%","Lactated Ringer"],a:1},
+  {q:"What is the definition of semiology?",o:["Study about sign and symptom","Study about how to make diagnosis","To do taking history and physical examination finding signs and symptoms","Study about function of organ"],a:2},
+  {q:"A 13kg girl with diarrhea and vomiting, 7% dehydration needs IVF. How much per day?",o:["1100 ml/day","1200 ml/day","1150 ml/day","1050 ml/day"],a:2},
+  {q:"Sunken eyes, very thirsty, oliguria 300ml, watery diarrhea 5–7 times. What is the dehydration level?",o:["< 5%","5–8%","10%","> 12%"],a:2},
+  {q:"How many types of edema are there?",o:["2","3","4","5"],a:2},
+  {q:"What is hemoglobin?",o:["Protein within red blood cells that carries oxygen","Carry oxygen throughout body","Substance to control blood clot","Percentage of blood made of red blood cells"],a:0},
+  {q:"Physical jaundice in neonate usually occurs:",o:["At birth","One hour after birth","One month after birth","2–4 days after birth"],a:3},
+  {q:"What is orthopnea?",o:["Dyspnea when sitting","Dyspnea when walking","Dyspnea when speaking","Dyspnea when laying down"],a:3},
+  {q:"A woman with weight loss, eating a lot but not gaining, missed menses 3 months, palpitation, likes fan, arguments. What first tests?",o:["Glycemia and HbA1C","Glycemia only","HbA1C","T4, T3 and TSH"],a:3},
+  {q:"How many grades of pitting edema?",o:["2","3","4","5"],a:2},
+  {q:"Old lady with tiredness, weakness, diarrhea, weight loss, low blood sugar, dizziness. Stopped using drugs bought at village for joint pain. Diagnosis?",o:["Diabetes mellitus","Hypothyroidism","Addison's disease","Cushing's syndrome"],a:2},
+  {q:"What is hematocrit?",o:["Protein within red blood cells that carries oxygen","Carry oxygen throughout body","Substance to control blood clot","Percentage of blood made of red blood cells"],a:3},
+  {q:"How many common types of diabetes mellitus?",o:["1 type","2 types","3 types","4 types"],a:1},
+  {q:"Taking blood pressure: cuff placement is correct when?",o:["Cuff ≤ 50% upper arm, 0.5cm above antecubital crease","Cuff ≤ 40% upper arm, 1.5cm above antecubital crease","Cuff ≤ 40% upper arm, 2.5cm above antecubital crease","Cuff ≤ 50% upper arm, 2.5cm above antecubital crease"],a:3},
+  {q:"Which is a diagnosis of type 2 diabetes mellitus?",o:["Fasting BG=110mg/dl, HbA1C=6%","Fasting BG=120mg/dl, HbA1C=6.3%","Fasting BG=130mg/dl, HbA1C=6.7%","Random BG=150mg/dl, HbA1C=6%"],a:2},
+  {q:"A man with bradycardia, dry skin, mass at anterior neck. Best tests?",o:["Chest X-ray","CBC","T4, T3 and TSH","Abdomen ultrasound"],a:2},
+  {q:"How to differentiate Internal Jugular Pressure from carotid artery?",o:["IJP is upper than carotid artery","IJP is lower than carotid artery","IJP is double waveform pulsation when carotid pulse is single","IJP is single waveform pulsation when carotid pulse is double"],a:2},
+  {q:"What is the cardinal sign of diabetes mellitus?",o:["Weight loss, high sugar and obesity","Polyuria, Polydipsia, Polyphagia","Fatigue, weight loss, polyuria, thirsty","Polydipsia, polyphagia, Obesity"],a:1},
+  {q:"Is appendix unnecessary?",o:["Yes, because it can cause appendicitis","Yes, because it is very small","No, because it is a lymphatic organ","No, because it is a part of ileum"],a:2},
+  {q:"A doctor examines and tells patient is jaundice. So:",o:["Jaundice is a sign","Jaundice is a disease","Jaundice is technique of examination","All correct"],a:0},
+  {q:"What is thymus?",o:["Located in abdominal organ","Located in thorax and behind heart","Located in thorax and in front of heart","Located in epigastric and will disappear when adult"],a:2},
+  {q:"Syndrome is:",o:["Type of symptoms","A group of sign and symptom to express or find a disease","A name of disease","Synonym of symptom"],a:1},
+  {q:"How many stages of cancer?",o:["4","5","6","7"],a:0},
+  {q:"Acanthosis Nigricans is a sign of:",o:["Skin psoriasis","Hair psoriasis","Insulin resistance","Sun burn"],a:2},
+  {q:"The risk factor of benign prostatic hypertrophy is:",o:["Female > 55 years","Male > 55 years","Female < 55 years","Male < 55 years"],a:1},
+  {q:"How many layers of skin?",o:["2 layers","3 layers","1 layer","4 layers"],a:0},
+  {q:"Which skin layer has blood vessels?",o:["Epidermis","Dermis and subcutaneous tissue","Epidermis and dermis","Muscle layer"],a:1},
+  {q:"A boy with hot water burn has big fluid collection on skin. What is the lesion?",o:["Cyst","Nodule","Bulla","Vesicle"],a:2},
+  {q:"What is pneumothorax?",o:["Pus in pleural space","Blood in pleural space","Air in pleural space","Nothing in pleural space"],a:2},
+  {q:"What is the cause of paronychia?",o:["Virus","Fungus","Idiopathic","Bacteria"],a:3},
+  {q:"Which is correct about hair cycle?",o:["Anagen, telogen, catagen","Catagen, anagen, telogen","Telogen, anagen, catagen","Anagen, catagen, telogen"],a:3},
+  {q:"What is alopecia totalis?",o:["No hair on both body and scalp","Patchy baldness","No hair on scalp only","Hair loss"],a:2},
+  {q:"What is a serology test?",o:["Neutrophil count","Blood culture","Hepatitis B virus (antibody test)","Transaminase"],a:2},
+  {q:"What is the normal value of Neutrophil?",o:["4.5×10³–12×10³/mm³","4.3–5.9×10⁶/mm³","55–70%","13.5–17.5 g/dl"],a:2},
+  {q:"Bilirubin test is for finding:",o:["Kidney function","Bone function","Biliary obstruction","Joint pain"],a:2},
+  {q:"Which vein is best for venipuncture?",o:["Brachial artery","Cubital vein","Cephalic vein","Basilic vein"],a:1},
+  {q:"The risk factor of breast cancer is:",o:["Female > 50 years","Female < 50 years","Male < 50 years","Male > 50 years"],a:0},
+  {q:"Which is the most common place for arterial blood gas?",o:["Femoral artery","Radial vein","Brachial artery","Radial artery"],a:3},
+  {q:"The most common place for lumbar puncture:",o:["T4–5","L4–5","C4–5","L3–4"],a:1},
+  {q:"What is the internal (visceral) pleural layer called?",o:["Visceral","Parietal","Inner layer","Alveolar"],a:0},
+  {q:"A patient has ulceration mass invading into dermis, local lymph nodes, normal other organs. TNM staging?",o:["T1N0M0","T1N1M1","T2N1M0","T2N1M1"],a:2},
+  {q:"How many lobes in the right lung?",o:["2","3","4","5"],a:1},
+  {q:"Which one is TRUE about tonicity?",o:["Hypertonic has higher solute concentration outside the cell","Hypotonic has higher solute concentration outside the cell","Isotonic has higher solute concentration outside the cell","Isotonic has lower solute concentration outside the cell"],a:0},
+  {q:"What is pleural effusion?",o:["Pus in pleural space","Water in pleural space","Air in pleural space","Nothing in pleural space"],a:1},
+  {q:"What differentiates petechiae from purpura?",o:["Skin color","Depth of lesion","Size of lesion","Location of lesion"],a:2},
+  {q:"To remove air from pleural space (pneumothorax), correct chest tube placement is:",o:["Midscapular line 5–6th intercostal space","Midaxillary line 5–6th intercostal space","Midscapular line 2–3rd intercostal space","Midaxillary line 2–3rd intercostal space"],a:3},
+  {q:"How many jugular veins are there?",o:["1","2","3","4"],a:3},
+  {q:"Where do you listen for the mitral valve?",o:["Right 2nd–3rd intercostal space","Left 2nd–3rd intercostal space","Left 4th–5th intercostal space","Left nipple level"],a:3},
+  {q:"Where do you listen for the aortic valve?",o:["Right 2nd–3rd intercostal space","Left 2nd–3rd intercostal space","Left 4th–5th intercostal space","Left nipple level"],a:0},
+  {q:"A man reports headache and muscle ache. So:",o:["Headache is sign and muscle ache is symptom","Headache is a disease and muscle ache is symptom","Both are signs","Both are symptoms"],a:3},
+  {q:"How many techniques to palpate the abdomen?",o:["1","2","3","4"],a:1},
+  {q:"What is semiology?",o:["Subject to study biology","Subject to study of disease","Subject to study of symptoms and signs of disease","Subject to study of disease only"],a:2},
+  {q:"The possible methods to identify patient signs include:",o:["Interviewing the patient","Clinical investigation such as lab tests","Physical examinations","All are correct"],a:3},
+  {q:"Which is an example of a sign?",o:["Tiredness and pain","Temperature and dysphagia","Blood test and redness","Hepatomegaly and abdominal noise"],a:3},
+  {q:"You will most likely develop your field impression of a patient based on:",o:["Medication the patient is taking","Chief complaint and patient history","Results of your secondary assessment","Patient's perception of his/her problem"],a:1},
+  {q:"The 2 most important initial information needed are:",o:["Patient's name and chief complaint","Chief complaint and patient's address","Patient's name and family physician","Chief complaint and patient's sex"],a:0},
+  {q:"Signs of cardiovascular disease EXCEPT:",o:["Apnea","Dyspnea and paroxysmal nocturnal dyspnea","Hemoptysis and hematemesis","Edema and orthopnea"],a:0},
+  {q:"Signs of LEFT heart failure EXCEPT:",o:["Hepatomegaly and edema","Pulmonary edema and pleural effusion","Extension of jugular vein pressure","A and C"],a:3},
+  {q:"Signs of genitourinary system complication EXCEPT:",o:["Nocturia","Hematuria","Dysuria","Dysphagia"],a:3},
+  {q:"Methods of physical examination EXCEPT:",o:["Inspection","Palpitation","Percussion","Auscultation"],a:1},
+  {q:"Vital signs EXCEPT:",o:["Fever","Blood temperature","Blood pressure","Heart rate"],a:1},
+  {q:"Signs of RIGHT-sided heart failure EXCEPT:",o:["Edema and pleural effusion","Jugular vein pressure extension","Pulmonary edema","A and C"],a:2},
+  {q:"Signs of respiratory disease EXCEPT:",o:["Hematemesis","Hemoptysis","Apnea","Dyspnea"],a:0},
+  {q:"What solution has higher solute concentration OUTSIDE the cell?",o:["Hypertonic solution","Hypotonic solution","Isotonic solution","All of above"],a:0},
+  {q:"What solution has higher solute concentration INSIDE the cell?",o:["Hypertonic solution","Hypotonic solution","Isotonic solution","All of above"],a:1},
+  {q:"What solution has the SAME concentration inside and outside the cell?",o:["Hypertonic solution","Hypotonic solution","Isotonic solution","All of above"],a:2},
+  {q:"Action of parathyroid hormone in the human body:",o:["Decrease blood sodium level","Increase blood sodium level","Decrease blood calcium level","Increase blood calcium level"],a:3},
+  {q:"This is NOT a function of insulin:",o:["Decreasing glycogenolysis","Lipogenesis","Gluconeogenesis","Glycogenesis"],a:2},
+  {q:"Effects of hypothyroidism include all EXCEPT:",o:["Diarrhea","Lethargy","Anorexia","Weight gain"],a:0},
+  {q:"Which would LEAST likely be associated with thyrotoxicosis?",o:["Tachycardia","Increased appetite","Somnolence","Tremor"],a:2},
+  {q:"What gland requires iodine to produce its hormone?",o:["Adrenal cortex","Pancreas","Parathyroid glands","Thyroid gland"],a:3},
+  {q:"An exophthalmic goiter is a symptom of:",o:["Grave's disease","Hashimoto's disease","Myxedema","Acromegaly"],a:0},
+  {q:"Hypothyroidism in adults due to underactive thyroid is:",o:["Grave's disease","Hashimoto's disease","Myxedema","Acromegaly"],a:2},
+  {q:"Identify the gland that secretes cortisone and aldosterone:",o:["Thyroid","Parathyroid","Pancreas","Adrenal"],a:3},
+  {q:"Identify a characteristic of type 1 diabetes:",o:["Development correlates with obesity","Most common form of diabetes","Body cells do not respond to insulin","Treatment usually involves insulin injections"],a:3},
+  {q:"Which symptom of diabetes mellitus is correctly matched?",o:["Polyuria – excessive thirst","Polyphagia – excessive ketone in blood","Polydipsia – excessive urine","Glycosuria – excessive sugar in the urine"],a:3},
+  {q:"To percuss the liver, begin abdominal percussion at:",o:["Right upper quadrant","Right lower quadrant","Left upper quadrant","Left lower quadrant"],a:0},
+  {q:"To palpate the spleen, begin at:",o:["Right upper quadrant","Right lower quadrant","Left upper quadrant","Left lower quadrant"],a:2},
+  {q:"A patient with hematemesis, what do you expect?",o:["Stomach ulcers","Pancreatic cancer","Appendicitis","Urinary tract infection"],a:0},
+  {q:"Bowel sounds absent in all quadrants. Patient likely has:",o:["Aortic aneurysms","Paralytic ileus","Gastroenteritis","Fluid and electrolyte imbalance"],a:1},
+  {q:"High-pitched tinkling sound and abdominal distension suggests:",o:["Intestinal obstruction","Gastroenteritis","Appendicitis","Liver cirrhosis"],a:0},
+  {q:"During auscultation of abdomen, you should:",o:["Palpate abdomen before auscultation","Listen in each quadrant for 15 seconds","Use the diaphragm of stethoscope","Begin in left upper quadrant"],a:2},
+  {q:"To palpate the spleen correctly:",o:["Ask patient to exhale deeply","Place right hand below left costal margin","Point fingers of left hand downward","Ask patient to remain supine"],a:1},
+  {q:"How to do rebound tenderness:",o:["Ask patient to assume side-lying position","Perform this abdominal assessment first","Palpate lightly while slowly releasing pressure","Palpate deeply while quickly releasing pressure"],a:3},
+  {q:"To assess for early jaundice, you will assess:",o:["Sclera and hard palate","Nail bed","Lips","All visible skin surface"],a:0},
+  {q:"Checking skin temperature is best accomplished by using:",o:["Palmar surface of hands","Ventral surface of hands","Fingertips","Dorsal surface of hands"],a:3},
+  {q:"Assessing skin turgor is done to assess which clinical finding?",o:["Edema","Dehydration","Vitiligo","Scleroderma"],a:1},
+  {q:"Normal nail angle is:",o:["60 degrees","100 degrees","160 degrees","180 degrees"],a:2},
+  {q:"Normal capillary refill in warm room:",o:["< 1 second","≥ 2 seconds","2–3 seconds","Time not significant as long as color returns"],a:0},
+  {q:"Functions of the skin include:",o:["Temperature regulation","Secretion of a drying substance called sebum","Production of vitamin C","Production of new cells by melanocyte"],a:0},
+  {q:"To assess hyperthyroidism patient for bruit, which technique?",o:["Palpation","Percussion","Inspection","Auscultation"],a:3},
+  {q:"Suspected breast cancer: best diagnostic test?",o:["Blood test","Mammography","CT scan","Pap smear"],a:1},
+  {q:"Cancer is related to:",o:["Non-malignant tumor","Uncontrolled growth of tissues","Controlled division of tissues","None of the above"],a:1},
+  {q:"In TNM staging T1N0M0, what does N0 mean?",o:["Cancer in regional lymph node can't be measured","No cancer present in regional lymph node","Cancer in distant lymph node can't be measured","No cancer found in other body parts"],a:1},
+  {q:"The category 'T' in TNM system stands for:",o:["Time","Tumor","Tissue","Test"],a:1},
+  {q:"The category 'N' in TNM system stands for:",o:["Number","Necrosis","Nodes","Normal"],a:2},
+  {q:"The category 'M' in TNM system gives detail about:",o:["If cancer has spread to other parts and how much","The number and location of cancerous lymph nodes","The size of tumor growing into tissue","If cancer cells appear abnormal"],a:0},
+  {q:"Which stage of cancer is called metastatic and has spread beyond origin?",o:["Stage 1","Stage 3","Stage 2","Stage 4"],a:3},
+  {q:"Cells in a hypertonic solution will:",o:["Swell and burst","Dehydrate","Hemolyze","Not be affected"],a:1},
+  {q:"A biopsy is:",o:["Removal of biological fluid","Removal of an organ","Collection of blood","Excision of a representative tissue sample"],a:3},
+  {q:"Which statement is FALSE when performing venipuncture?",o:["The vein is entered at 15–20° angle","The bevel of the needle is pointed up","The tourniquet is removed before withdrawing the needle","The patient's arm is cleansed before palpating the vein"],a:3},
+  {q:"Which vein is NOT used to obtain venous blood sample?",o:["Basilic vein","Cephalic vein","Femoral vein","Medial cubital vein"],a:2},
+  {q:"'S' in SOAP progress note stands for:",o:["Subject","System","Sex","Severity"],a:0},
+  {q:"'O' in SOAP progress note stands for:",o:["Obstruction","Over","Objective","Optical"],a:2},
+  {q:"'A' in SOAP progress note stands for:",o:["Aim","Admission","Airway","Assessment"],a:3},
+  {q:"'P' in SOAP progress note stands for:",o:["Pulse","Pressure","Permission","Plan"],a:3},
+  {q:"'CC' stands for:",o:["Chef complaint","Chief complaint","Case complaint","Cerebral crush"],a:1},
+  {q:"What is differential diagnosis?",o:["Other diagnosis","Distinguishing between various diseases with similar symptoms","Other techniques to make diagnosis","Laboratory tests to make diagnosis"],a:1},
+  {q:"Where to place stethoscope to listen to mitral valve?",o:["Right 2nd intercostal space","Left 2nd intercostal space","Below left nipple","Left 5th intercostal space"],a:3},
+  {q:"Where to place stethoscope to listen to aortic valve?",o:["Right 2nd intercostal space","Left 2nd intercostal space","Below left nipple","Left 5th intercostal space"],a:0},
+  {q:"Where to place stethoscope to listen to pulmonary valve?",o:["Right 2nd intercostal space","Left 2nd intercostal space","Below left nipple","Left 5th intercostal space"],a:1},
+  {q:"Asking patient to repeat 'ninety-nine' is called:",o:["Chest expansion","Lung auscultation","Tactile fremitus","Lung percussion"],a:2},
+  {q:"What is clinical diagnosis?",o:["Final diagnosis","Summary diagnosis","Based on medical history and physical examination","Based on history, physical examination and investigations"],a:2},
+  {q:"What is prognosis?",o:["Final management of disease","Estimate the future of disease","To plan the management of disease","Follow up the patient"],a:1},
+  {q:"Lymphocytes are of two types, they are:",o:["T-cell and erythrocytes","Erythrocytes and platelets","T-cell and platelets","T-cell and B-cell"],a:3},
+  {q:"Cardinal signs of inflammation EXCEPT:",o:["Redness","Heat","Swelling and pain","Ischemia"],a:3},
+  {q:"Oval or bean-shaped masses of lymphatic tissue are called:",o:["Lymph vessels","Lymph capillaries","Lymph nodes","Lymph trunk"],a:2},
+  {q:"Which is NOT a lymphatic organ?",o:["Tonsils","Spleen","Liver","Thymus"],a:2},
+  {q:"Where are the tonsils located?",o:["Throat","Abdomen","Brain","Liver"],a:0},
+  {q:"The spleen is responsible for:",o:["Lymph production","Filtration of blood and immune response","Digestion of dietary fats","Oxygen transport"],a:1},
+  {q:"A 53-year-old female with low Hb, low MCV, low RBC, low ferritin. Diagnosis?",o:["Anemia of chronic disease","Beta thalassemia","Iron deficiency anemia","Autoimmune hemolytic anemia"],a:2},
+  {q:"The normal blood pressure measuring instrument is called:",o:["Spirometer","Sphygmomanometer","Stethoscope","Oximeter"],a:1},
+  {q:"Which instrument is used for hearing internal sounds of a human body?",o:["Microscope","Stethoscope","Thermometer","Spirometer"],a:1},
+  {q:"Which is a non-invasive method of monitoring oxygen saturation?",o:["Pulse oximeter","Arterial blood gas","Biopsy","CT scan"],a:0},
+  {q:"Which technique visualizes bone fractures?",o:["X-ray","MRI","CT scan","Ultrasound"],a:0},
+  {q:"Which device continuously monitors a patient's vital signs in hospital?",o:["Spirometer","Defibrillator","Patient monitor","Stethoscope"],a:2},
+  {q:"Proper position for chest tube in pneumothorax:",o:["2nd intercostal space mid-axillary line","5th intercostal space mid-axillary line","3rd intercostal space mid-axillary line","4th intercostal space mid-axillary line"],a:1},
+];
+
+const LETTERS = ['A','B','C','D'];
+const SWEET = [
+  { emoji:'🌸', title:'អស្ចារ្យណាស់!', msg:'អ្នកពិតជាឆ្លាតវៃណាស់! ការខិតខំប្រឹងប្រែងរបស់អ្នកបង្ហាញលទ្ធផលដ៏ល្អ! 🌟 Keep shining bright like a star!' },
+  { emoji:'💖', title:'Wonderful!', msg:'ស្រស់ស្អាតណាស់! You are doing amazing! Every question you answered shows how brilliant you are! 🌺 Never stop learning!' },
+  { emoji:'🌟', title:'Superstar!', msg:'អ្នកជា Superstar! Your knowledge is impressive and your dedication is beautiful! 🦋 The future doctor is blooming!' },
+  { emoji:'🏆', title:'Champion!', msg:'Champion! You fought through every question with grace! 🌸 Medical knowledge looks great on you!' },
+  { emoji:'✨', title:'Amazing!', msg:'Incredible effort! Learning medicine is not easy but you make it look beautiful! 🌙 Keep going, star!' },
+  { emoji:'🎯', title:'Brilliant!', msg:'អ្នកធ្វើបានល្អណាស់! Each answer reflects your hard work and intelligence! 💫 You are destined for greatness!' },
+  { emoji:'🦋', title:'Keep Growing!', msg:'Every mistake is a lesson learned! 🌸 You are on a beautiful journey of knowledge. Keep studying and you\'ll soar!' },
+  { emoji:'🌙', title:'Keep Trying!', msg:'Don\'t give up! 💖 The path to medical knowledge has ups and downs, but your determination makes you special! Try again!' },
+];
+
+let questions = [], current = 0, correct = 0, wrong = 0;
+let answered = false, totalQ = 10;
+let timerInterval = null, elapsed = 0;
+let selectedMode = 10;
+let shuffledData = [];
+let optRandom = true, optShuffle = true;
+
+function toggleOpt(key) {
+  if (key === 'random') {
+    optRandom = !optRandom;
+    document.getElementById('tog-random').classList.toggle('on', optRandom);
+  } else {
+    optShuffle = !optShuffle;
+    document.getElementById('tog-shuffle').classList.toggle('on', optShuffle);
+  }
+}
+
+function setMode(btn, n) {
+  selectedMode = n;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('info-count').textContent = n;
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i=a.length-1;i>0;i--) {
+    let j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  totalQ = Math.min(selectedMode, ALL_QUESTIONS.length);
+  let pool = [...ALL_QUESTIONS];
+  if (optRandom) pool = shuffle(pool);
+  questions = pool.slice(0, totalQ);
+  shuffledData = questions.map(q => {
+    if (optShuffle) {
+      const indexed = q.o.map((opt, i) => ({ opt, isCorrect: i === q.a }));
+      const shuffledIndexed = shuffle(indexed);
+      return { options: shuffledIndexed.map(x => x.opt), correctIdx: shuffledIndexed.findIndex(x => x.isCorrect) };
+    } else {
+      return { options: q.o, correctIdx: q.a };
+    }
+  });
+  current = 0; correct = 0; wrong = 0; answered = false;
+  document.getElementById('start-screen').style.display = 'none';
+  elapsed = 0;
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    elapsed++;
+    const m = String(Math.floor(elapsed/60)).padStart(2,'0');
+    const s = String(elapsed%60).padStart(2,'0');
+    document.getElementById('timer-disp').textContent = `${m}:${s}`;
+  }, 1000);
+  renderQuestion();
+  updateStats();
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  const sd = shuffledData[current];
+  document.getElementById('q-number').textContent = `✨ QUESTION ${current+1}`;
+  document.getElementById('q-text').textContent = q.q;
+  const wrap = document.getElementById('options-wrap');
+  wrap.innerHTML = '';
+  sd.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${LETTERS[i]}</span>${opt}`;
+    btn.onclick = () => selectAnswer(i, btn, sd.correctIdx, sd.options);
+    wrap.appendChild(btn);
+  });
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').innerHTML = '';
+  document.getElementById('btn-next').className = 'btn-next';
+  const pct = Math.round((current/totalQ)*100);
+  document.getElementById('prog-fill').style.width = pct+'%';
+  document.getElementById('prog-label').textContent = `Question ${current+1} of ${totalQ}`;
+  document.getElementById('prog-pct').textContent = pct+'%';
+  const card = document.getElementById('quiz-card');
+  card.style.animation = 'none';
+  setTimeout(() => card.style.animation = 'popIn 0.45s cubic-bezier(.34,1.56,.64,1)', 10);
+  answered = false;
+}
+
+function selectAnswer(idx, btn, correctIdx, opts) {
+  if (answered) return;
+  answered = true;
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.disabled = true);
+  const fb = document.getElementById('feedback');
+  if (idx === correctIdx) {
+    correct++;
+    btn.classList.add('correct');
+    fb.className = 'feedback correct-fb show';
+    fb.innerHTML = '🌸 ត្រូវហើយ! Correct! Amazing! ✨';
+    spawnSparkles(btn);
+  } else {
+    wrong++;
+    btn.classList.add('wrong');
+    allBtns[correctIdx].classList.add('correct');
+    fb.className = 'feedback wrong-fb show';
+    fb.innerHTML = `❌ ចម្លើយត្រូវគឺ: <strong>${LETTERS[correctIdx]}. ${opts[correctIdx]}</strong>`;
+  }
+  updateStats();
+  document.getElementById('btn-next').className = 'btn-next show';
+  document.getElementById('btn-next').textContent = current < totalQ-1 ? 'បន្ត ➡️' : '🏆 មើលលទ្ធផល!';
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= totalQ) showResult();
+  else renderQuestion();
+}
+
+function updateStats() {
+  document.getElementById('live-correct').textContent = correct;
+  document.getElementById('live-wrong').textContent = wrong;
+  const total = correct+wrong;
+  const pct = total>0 ? Math.round((correct/total)*100) : 0;
+  document.getElementById('live-score').textContent = pct+'%';
+}
+
+function showResult() {
+  clearInterval(timerInterval);
+  const pct = Math.round((correct/totalQ)*100);
+  document.getElementById('res-correct').textContent = correct;
+  document.getElementById('res-wrong').textContent = wrong;
+  document.getElementById('res-pct').textContent = pct+'%';
+  document.getElementById('res-frac').textContent = `${correct}/${totalQ}`;
+  document.getElementById('res-score').textContent = pct+'%';
+  const ring = document.getElementById('score-ring');
+  const color = pct>=80?'#34d399':pct>=60?'#60a5fa':pct>=40?'#fbbf24':'#f87171';
+  ring.style.background = `conic-gradient(${color} ${pct*3.6}deg, rgba(255,255,255,0.08) 0deg)`;
+  document.querySelector('.score-pct').style.color = color;
+  let swIdx;
+  if (pct>=90) swIdx=0; else if (pct>=80) swIdx=1; else if (pct>=70) swIdx=2;
+  else if (pct>=60) swIdx=3; else if (pct>=50) swIdx=4; else if (pct>=40) swIdx=5;
+  else if (pct>=20) swIdx=6; else swIdx=7;
+  const sw = SWEET[swIdx];
+  document.getElementById('res-emoji').textContent = sw.emoji;
+  document.getElementById('res-title').textContent = sw.title;
+  document.getElementById('sweet-quote').textContent = sw.emoji+' '+sw.emoji;
+  document.getElementById('sweet-text').textContent = sw.msg;
+  document.getElementById('result-screen').className = 'show';
+  if (pct >= 60) launchConfetti();
+}
+
+function retryQuiz() {
+  document.getElementById('result-screen').className = '';
+  document.getElementById('start-screen').style.display = 'flex';
+  elapsed = 0;
+  document.getElementById('timer-disp').textContent = '00:00';
+  document.getElementById('live-correct').textContent = '0';
+  document.getElementById('live-wrong').textContent = '0';
+  document.getElementById('live-score').textContent = '0%';
+  document.getElementById('prog-fill').style.width = '0%';
+}
+
+function spawnSparkles(btn) {
+  const rect = btn.getBoundingClientRect();
+  const emojis = ['✨','🌸','💖','⭐','🌟','💫'];
+  for (let i=0;i<5;i++) {
+    const sp = document.createElement('div');
+    sp.className = 'sparkle';
+    sp.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    sp.style.left = (rect.left + Math.random()*rect.width) + 'px';
+    sp.style.top  = (rect.top + Math.random()*rect.height*0.5) + 'px';
+    sp.style.animationDelay = (Math.random()*0.3)+'s';
+    document.body.appendChild(sp);
+    setTimeout(() => sp.remove(), 900);
+  }
+}
+
+function launchConfetti() {
+  const colors = ['#ff6eb4','#a855f7','#60a5fa','#fbbf24','#34d399','#f87171'];
+  for (let i=0;i<60;i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti-piece';
+    c.style.left = Math.random()*100+'vw';
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDuration = (1.5+Math.random()*2)+'s';
+    c.style.animationDelay = (Math.random()*1.2)+'s';
+    c.style.transform = `rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4000);
+  }
+}
+
+(function() {
+  const s = document.getElementById('stars');
+  for (let i=0;i<80;i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    const sz = 1+Math.random()*2;
+    star.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${1+Math.random()*3}s;animation-delay:${Math.random()*3}s`;
+    s.appendChild(star);
+  }
+})();
+
+(function() {
+  const emojis = ['🌸','🌺','✿','❀','🌷'];
+  for (let i=0;i<10;i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    p.style.left = Math.random()*100+'vw';
+    p.style.animationDuration = (6+Math.random()*8)+'s';
+    p.style.animationDelay = (Math.random()*8)+'s';
+    document.body.appendChild(p);
+  }
+})();
+
+const chars = [
+  {emoji:'🌸', style:'top:15%;right:3%;animation-delay:0s'},
+  {emoji:'⭐', style:'top:50%;left:2%;animation-delay:2s'},
+  {emoji:'💊', style:'bottom:20%;right:2%;animation-delay:1s'},
+  {emoji:'🩺', style:'bottom:40%;left:1%;animation-delay:3s'},
+];
+chars.forEach(c => {
+  const d = document.createElement('div');
+  d.className = 'deco-char';
+  d.textContent = c.emoji;
+  d.setAttribute('style', c.style);
+  document.body.appendChild(d);
+});
+</script>
+</body>
+</html>
+HTMLEOF
+echo "Done"
